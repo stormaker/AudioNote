@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#34483a"/>
+      <stop offset=".6" stop-color="#1d2921"/>
+      <stop offset="1" stop-color="#131d17"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#788d66"/>
+      <stop offset="1" stop-color="#3a4c3c"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#dfffa9"/>
+      <stop offset="1" stop-color="#a9df64"/>
+    </linearGradient>
+  </defs>
+  <rect x="104" y="112" width="816" height="816" rx="193" fill="#0d1710" opacity=".34"/>
+  <rect x="104" y="96" width="816" height="816" rx="193" fill="url(#surface)" stroke="url(#rim)" stroke-width="12"/>
+  <g fill="url(#signal)">
+    <rect x="242" y="450" width="68" height="108" rx="34"/>
+    <rect x="360" y="366" width="68" height="276" rx="34"/>
+    <rect x="478" y="286" width="68" height="436" rx="34"/>
+    <rect x="596" y="395" width="68" height="218" rx="34"/>
+    <rect x="714" y="460" width="68" height="88" rx="34"/>
+  </g>
+</svg>

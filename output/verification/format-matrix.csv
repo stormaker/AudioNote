@@ -1,0 +1,41 @@
+format,sample_rate,channels,bits_or_target_kbps,test_tool,result,detail
+WAV,44100,1,16,Python PCM fixture,pass,bit_rate=705600; raw_bits=-
+FLAC,44100,1,16,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=16
+WAV,44100,1,24,Python PCM fixture,pass,bit_rate=1058400; raw_bits=24
+FLAC,44100,1,24,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=24
+M4A,44100,1,64,Apple afconvert,pass,bit_rate=16758; raw_bits=-
+M4A,44100,1,96,Apple afconvert,pass,bit_rate=21291; raw_bits=-
+M4A,44100,1,128,Apple afconvert,pass,bit_rate=33040; raw_bits=-
+MP3,44100,1,96,FFmpeg libmp3lame,pass,bit_rate=96000; raw_bits=-
+MP3,44100,1,128,FFmpeg libmp3lame,pass,bit_rate=128000; raw_bits=-
+MP3,44100,1,192,FFmpeg libmp3lame,pass,bit_rate=192000; raw_bits=-
+WAV,44100,2,16,Python PCM fixture,pass,bit_rate=1411200; raw_bits=-
+FLAC,44100,2,16,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=16
+WAV,44100,2,24,Python PCM fixture,pass,bit_rate=2116800; raw_bits=24
+FLAC,44100,2,24,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=24
+M4A,44100,2,128,Apple afconvert,pass,bit_rate=22046; raw_bits=-
+M4A,44100,2,192,Apple afconvert,pass,bit_rate=26706; raw_bits=-
+M4A,44100,2,256,Apple afconvert,pass,bit_rate=35699; raw_bits=-
+MP3,44100,2,128,FFmpeg libmp3lame,pass,bit_rate=128000; raw_bits=-
+MP3,44100,2,192,FFmpeg libmp3lame,pass,bit_rate=192000; raw_bits=-
+MP3,44100,2,320,FFmpeg libmp3lame,pass,bit_rate=320000; raw_bits=-
+WAV,48000,1,16,Python PCM fixture,pass,bit_rate=768000; raw_bits=-
+FLAC,48000,1,16,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=16
+WAV,48000,1,24,Python PCM fixture,pass,bit_rate=1152000; raw_bits=24
+FLAC,48000,1,24,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=24
+M4A,48000,1,64,Apple afconvert,pass,bit_rate=20433; raw_bits=-
+M4A,48000,1,96,Apple afconvert,pass,bit_rate=24855; raw_bits=-
+M4A,48000,1,128,Apple afconvert,pass,bit_rate=57574; raw_bits=-
+MP3,48000,1,96,FFmpeg libmp3lame,pass,bit_rate=96000; raw_bits=-
+MP3,48000,1,128,FFmpeg libmp3lame,pass,bit_rate=128000; raw_bits=-
+MP3,48000,1,192,FFmpeg libmp3lame,pass,bit_rate=192000; raw_bits=-
+WAV,48000,2,16,Python PCM fixture,pass,bit_rate=1536000; raw_bits=-
+FLAC,48000,2,16,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=16
+WAV,48000,2,24,Python PCM fixture,pass,bit_rate=2304000; raw_bits=24
+FLAC,48000,2,24,ffmpeg FLAC encoder,pass,bit_rate=-; raw_bits=24
+M4A,48000,2,128,Apple afconvert,pass,bit_rate=25882; raw_bits=-
+M4A,48000,2,192,Apple afconvert,pass,bit_rate=30156; raw_bits=-
+M4A,48000,2,256,Apple afconvert,pass,bit_rate=60234; raw_bits=-
+MP3,48000,2,128,FFmpeg libmp3lame,pass,bit_rate=128000; raw_bits=-
+MP3,48000,2,192,FFmpeg libmp3lame,pass,bit_rate=192000; raw_bits=-
+MP3,48000,2,320,FFmpeg libmp3lame,pass,bit_rate=320000; raw_bits=-

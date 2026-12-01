@@ -1,0 +1,11 @@
+facts:
+  actors:
+    - "根据需求识别的本机录音操作者"
+  goals:
+    - "选择 Mac 声音源及麦克风并录制，用户指定 Rust"
+  journeys:
+    - "先选来源，再开始、停止和保存"
+  workflows:
+    - "权限申请、录音、封装和异常退出，当前为规划方案"
+  constraints:
+    - "macOS、Rust、WAV 和其他常见音频格式为需求，具体规格与预设为规划默认"

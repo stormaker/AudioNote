@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AudioNote</title>
+<link rel="icon" type="image/svg+xml" href="./AudioNote.svg">
+<style>
+:root{color-scheme:dark;--dark:#1a211c;--ink:#f4f5e9;--muted:#b7c4b2;--darkline:#3b4639;--lime:#c5ed82;--blue:#a5c8f4;--orange:#f5b38c;font-family:"Avenir Next","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;min-width:320px;background:var(--dark);color:var(--ink);padding:20px 24px}
+button,select{font:inherit;color:inherit}button,select{cursor:pointer}button:disabled,select:disabled{cursor:default}button:focus-visible,select:focus-visible{outline:2px solid var(--lime);outline-offset:3px}button{border:0}button[hidden],select[hidden],[hidden]{display:none!important}
+.window{max-width:1252px;margin:auto}
+.titlebar{height:64px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--darkline)}
+.desktop-workbench{padding-top:0}.desktop-workbench .titlebar{height:56px;padding-left:74px;user-select:none}
+.heading.compact-heading{height:0;padding:0}.compact-heading h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.desktop-workbench main{padding-top:12px;padding-bottom:12px}.desktop-workbench .desk-head{height:44px}
+.desktop-workbench .routing{padding-top:4px;padding-bottom:10px}.desktop-workbench .lane{min-height:88px}.desktop-workbench .trace{height:60px}
+.desktop-workbench .routing-output{height:176px}.desktop-workbench .transport{padding-top:11px;padding-bottom:11px}
+@media(max-width:740px){.desktop-workbench .routing-output{height:auto}}
+.brand{display:flex;align-items:center;gap:6px;font-weight:760;font-size:22px;letter-spacing:-.9px}.mark{display:block;flex:none;width:40px;height:40px}
+.settings-button{display:flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #59694e;border-radius:8px;background:transparent;font-size:13px;font-weight:670}.settings-button:hover,.done:hover{background:#29362a}
+.header-actions{display:flex;gap:8px;align-items:center}.header-actions .settings-button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.history{border:1px solid var(--darkline);border-radius:15px;overflow:hidden}.history-heading,.history-row{display:grid;grid-template-columns:minmax(145px,1.35fr) minmax(112px,.8fr) 72px minmax(110px,1fr) auto;align-items:center;gap:18px;padding:13px 20px}.history-heading{color:var(--muted);font-size:12px;border-bottom:1px solid var(--darkline)}.history-list{padding:0;margin:0;list-style:none}.history-row{min-height:76px;font-size:13px}.history-row+.history-row{border-top:1px solid var(--darkline)}.history-file{display:flex;gap:11px;align-items:center;min-width:0}.history-file strong,.history-row small,.history-origin span{display:block;overflow-wrap:anywhere}.history-file strong{font-weight:660}.history-row small{margin-top:4px;color:var(--muted);font-size:11px}.history-date,.history-duration{font-variant-numeric:tabular-nums}.history-empty{display:grid;justify-items:center;gap:9px;text-align:center;padding:44px 16px;color:var(--muted)}.history-empty strong{color:var(--ink);font-size:15px}.history-empty p{margin:0;font-size:12px}.history-empty .settings-button{margin-top:5px}.history-origin .interrupted-label{color:var(--orange)}.history-action{justify-self:end;white-space:nowrap;font-size:12px}.location-path{margin:0;padding:10px;border:1px solid var(--darkline);border-radius:7px;font:12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.guide-dialog{width:min(516px,calc(100% - 24px))}.guide-copy{margin:0;color:var(--muted);font-size:13px;line-height:1.6}.permission-list{display:grid;gap:9px}.permission-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--darkline);border-radius:9px;padding:12px}.permission-row h3{margin:0 0 4px;font-size:14px}.permission-row p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}.permission-row button{white-space:nowrap}.permission-row button[hidden]{display:none}.permission-status{display:block;margin-top:6px;color:var(--orange);font-size:11px}.permission-status.granted{color:var(--lime)}.dialog-actions.settings-actions{justify-content:space-between;gap:8px;flex-wrap:wrap}.text-button{background:transparent;padding:6px 0;font-size:12px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}.text-button:hover{color:var(--ink)}
+.heading{padding:26px 26px 20px;display:flex;align-items:end;justify-content:space-between;gap:15px}.heading h1{font-size:34px;line-height:1.15;margin:0;font-weight:680;letter-spacing:-1.8px}
+main{padding:0 26px 24px}
+.desk{min-width:0;border:1px solid var(--darkline);border-radius:15px;display:flex;flex-direction:column}
+.desk-head{height:55px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--darkline)}.desk-head h2,.inspector h2{font-size:16px;margin:0;font-weight:670}.desk-head small{font-size:11px;color:#b1bdab}.desk-actions{display:flex;align-items:center;gap:11px}.source-refresh{padding:4px 7px;font-size:11px}.source-refresh:disabled{opacity:.5}
+.routing{display:grid;grid-template-columns:minmax(0,1fr) 224px;padding:10px 20px 15px}.lanes{min-width:0}.lane{--signal:var(--lime);display:grid;grid-template-columns:172px minmax(0,1fr);min-height:108px;align-items:center;gap:12px;position:relative}.lane.mic{--signal:var(--blue);border-top:1px solid #343e33}.input{min-width:0}.input label{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 9px;font-weight:620}.dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--signal,var(--lime));flex:none}
+.input select{width:100%;appearance:none;border-radius:7px;background:var(--dark);border:1px solid #526148;padding:9px 28px 9px 10px;font-size:13px;color:#f2f6e7;min-width:0}.input select:disabled{opacity:.78}
+.select-wrap{position:relative;display:block}.select-wrap::after{content:"";width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);position:absolute;right:12px;top:calc(50% - 4px);pointer-events:none}
+.trace{height:76px;position:relative;min-width:0;border:1px solid #354234;border-radius:7px;overflow:hidden}.trace canvas{width:100%;height:100%;display:block}.peak{position:absolute;right:7px;top:6px;font:10px ui-monospace,monospace;color:#c1cbbd;background:var(--dark);border-radius:4px;padding:4px 5px}.scale{display:flex;justify-content:space-between;padding:0 0 4px 184px;color:#9fae9a;font:10px ui-monospace,monospace}
+.lane.is-off .dot{background:#63715f}.lane.is-off .trace{opacity:.55}
+.routing-output{height:216px;position:relative;display:grid;grid-template-columns:62px minmax(0,1fr);align-items:center;min-width:0}
+.wires{height:100%;position:relative;color:#899b7c}.wire{--wire-color:var(--lime);position:absolute;left:0;width:50%;height:25%;border:1.5px solid var(--wire-color);border-left:0;opacity:.68}.wire.mac-wire{top:25%;border-bottom:0;border-top-right-radius:10px}.wire.mic-wire{--wire-color:var(--blue);top:50%;border-top:0;border-bottom-right-radius:10px}.wire.is-off{border-color:#485446;opacity:.5}
+.wire::before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:currentColor;color:var(--wire-color);left:-2px}.mac-wire::before{top:-3px}.mic-wire::before{bottom:-3px}.wire.is-off::before{display:none}
+.wires::after{content:"";position:absolute;left:50%;top:50%;width:50%;border-top:1.5px solid currentColor}.wires.is-off{color:#485446}.wires.is-live{color:var(--orange)}
+.recorder{position:relative;text-align:left;display:grid;gap:9px;justify-items:start;width:100%;padding:13px;border:1px solid #59694e;border-radius:11px;background:var(--dark);color:var(--ink)}.recorder:hover{background:#31422f;border-color:#8f9e7c}.recorder:focus-visible{outline-color:var(--lime)}.recorder::before{content:"";position:absolute;top:50%;left:-4px;width:6px;height:6px;transform:translateY(-50%);background:#a6b798;border-radius:50%;box-shadow:0 0 0 2px var(--dark)}.recorder.is-live::before{background:var(--orange)}
+.recorder-top{display:flex;align-items:center;gap:8px;width:100%;font-size:14px;font-weight:700}.recorder-top .chevron{margin-left:auto;color:#c4d0bd;font:18px/1 sans-serif}.file-icon{width:16px;height:18px;display:inline-block;position:relative;border:1.5px solid #cae2af;border-radius:3px;flex:none}.file-icon::after{content:"";position:absolute;left:3px;right:3px;top:5px;height:3px;border-block:1px solid #cae2af}.recorder small{color:#c6d4be;font-size:11px}
+.transport{margin-top:auto;border-top:1px solid var(--darkline);padding:16px 20px;display:grid;grid-template-columns:minmax(95px,1fr) minmax(105px,1fr) auto;align-items:center;gap:8px}.clock{font:500 clamp(24px,3.2vw,42px)/1.1 "SF Mono","Menlo",monospace;letter-spacing:-2px;font-variant-numeric:tabular-nums}.state{font-size:12px;color:#b7c4b2;display:flex;align-items:center;gap:7px}.state::before{content:"";width:7px;height:7px;border-radius:50%;background:#a5ad9e;flex:none}.state.live{color:#fad1b7}.state.live::before{background:#fa9d70;box-shadow:0 0 0 4px #f6a37923}
+.primary{border-radius:8px;background:var(--lime);color:#1d2919;min-height:42px;padding:0 14px;min-width:115px;font-size:13px;font-weight:750;white-space:nowrap}.primary::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:8px}.primary.stop{background:var(--orange)}.primary.stop::before{border-radius:1px}.primary:disabled{opacity:.52}
+.settings-dialog{width:min(424px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:0;border:1px solid #59694e;border-radius:16px;background:var(--dark);color:var(--ink);box-shadow:0 24px 75px #070c08a0}.settings-dialog::backdrop{background:#1015109e}.inspector{min-width:0;padding:20px;display:flex;flex-direction:column;gap:14px}.dialog-actions{display:flex;justify-content:flex-end;margin:2px 0 0}.done{min-height:34px;background:transparent;border:1px solid #81926f;border-radius:7px;padding:0 14px;font-size:13px;font-weight:670}.side-head{display:flex;align-items:center;justify-content:space-between;gap:5px}.side-head small{font:11px ui-monospace,monospace;color:var(--muted)}.formats{display:grid;grid-template-columns:1fr 1fr;gap:7px}.format{background:transparent;text-align:left;border:1px solid #526148;padding:8px 10px;border-radius:8px;min-height:49px}.format strong{display:block;font-size:14px;line-height:1.25;letter-spacing:.2px}.format small{color:var(--muted);font-size:10px}.format[aria-pressed=true]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}.format:disabled:not([aria-pressed=true]){opacity:.56}
+.setting-group{display:grid;gap:8px}.field{font-size:12px;color:var(--ink);display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:6px}.field select{width:100%;padding:6px 24px 6px 8px;border:1px solid #526148;border-radius:6px;background:var(--dark);font-size:12px;appearance:none}.field select:disabled{opacity:.75}
+.usage{font-size:11px;line-height:1.4;color:var(--muted);margin:0;min-height:16px}.destination{border-top:1px solid var(--darkline);padding-top:10px}.destination label{font-weight:640}
+.result{padding:0 26px 14px;font-size:13px;min-width:0}.result-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:8px;border:1px solid #59694e;padding:12px}.result-card p{margin:0;min-width:0;overflow-wrap:anywhere}.result.error .result-card{color:#ffd2ba;border-color:#a87155}.result-card button{flex-shrink:0}.desktop-notice{padding:0 26px 14px;font-size:13px;color:#ffd2ba;overflow-wrap:anywhere}.footer{min-height:36px;border-top:1px solid var(--darkline);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 26px;color:var(--muted);font-size:11px}.footer select{background:transparent;border:0;font-size:11px;max-width:100%;border-radius:4px}.unit{white-space:nowrap}
+@media(max-width:970px){.lane{grid-template-columns:130px minmax(0,1fr)}.scale{padding-left:142px}.heading{padding-top:21px}.transport{grid-template-columns:minmax(70px,1fr) minmax(60px,1fr) auto}.primary{min-width:auto}}
+@media(max-width:740px){.history-heading{display:none}.history-row{grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;padding:13px}.history-file{grid-column:1/-1}.history-origin{grid-column:1}.history-action{grid-column:2}.header-actions{gap:5px}.header-actions .settings-button{padding:6px 8px;font-size:12px}.brand{gap:7px;font-size:19px}.brand .mark{width:34px;height:34px}.routing{grid-template-columns:minmax(0,1fr);padding-bottom:16px}.routing-output{height:auto;grid-template-columns:1fr;gap:0;justify-items:center}.wires{width:34px;height:19px}.wire{height:100%;width:0;border:0;border-left:1.5px solid var(--wire-color);border-radius:0!important}.wire.mac-wire{top:0;left:25%}.wire.mic-wire{top:0;left:75%}.wire::before,.wires::after,.recorder::before{display:none}.recorder{width:min(100%,264px);grid-template-columns:1fr auto;align-items:center}.recorder-top .chevron{display:none}body{padding:12px}.titlebar{padding:0 16px;height:52px}.heading{padding:18px 15px 14px}.heading h1{font-size:25px}main{padding:0 15px 16px}.inspector{padding:15px;gap:11px}.result,.footer{padding-left:15px;padding-right:15px}}
+@media(max-width:400px){.lanes,.desk-head,.transport{padding-left:12px;padding-right:12px}.routing{padding-inline:12px}.lane{grid-template-columns:105px minmax(0,1fr);gap:8px}.scale{padding-left:113px}.clock{font-size:21px}.state{font-size:10px}.primary{font-size:11px;padding:0 8px}}
+</style>
+</head>
+<body>
+<div class="window">
+<header class="titlebar">
+  <div class="brand"><img class="mark" src="./AudioNote.svg" alt="">AudioNote</div>
+  <nav class="header-actions" aria-label="录音工作台导航">
+    <button class="settings-button" id="history-toggle" type="button" aria-controls="history" aria-pressed="false">历史记录</button>
+    <button class="settings-button" id="open-settings" type="button" aria-haspopup="dialog" aria-controls="settings"><span aria-hidden="true">⚙</span>保存设置</button>
+  </nav>
+</header>
+<div class="heading compact-heading" id="heading"><h1 id="page-title" tabindex="-1">录音</h1></div>
+<main>
+  <section class="desk" id="workbench" aria-labelledby="desk-title">
+    <div class="desk-head"><h2 id="desk-title">输入与监测</h2><div class="desk-actions"><small id="input-count">2 路输入</small><button id="enable-mac-meter" class="settings-button source-refresh" type="button" hidden>启用 Mac 电平</button><button id="refresh-sources" class="settings-button source-refresh" type="button" hidden>刷新来源</button></div></div>
+    <div class="routing">
+    <div class="lanes">
+      <div class="lane" id="mac-lane">
+        <div class="input"><label for="mac"><span class="dot"></span>Mac 声音</label>
+          <span class="select-wrap"><select id="mac"><option value="off">关闭</option><option value="system">全系统</option><option value="safari" selected>Safari</option><option value="music">音乐</option><option value="chrome">Google Chrome</option></select></span>
+        </div>
+        <div class="trace"><canvas id="mac-wave" aria-label="Mac 声音示意波形"></canvas><span class="peak" id="mac-peak">— dBFS</span></div>
+      </div>
+      <div class="lane mic" id="mic-lane">
+        <div class="input"><label for="mic"><span class="dot"></span>麦克风</label>
+          <span class="select-wrap"><select id="mic"><option value="off">关闭</option><option value="default">系统默认</option><option value="built-in">内置麦克风</option><option value="usb" selected>USB 麦克风</option></select></span>
+        </div>
+        <div class="trace"><canvas id="mic-wave" aria-label="麦克风示意波形"></canvas><span class="peak" id="mic-peak">— dBFS</span></div>
+      </div>
+      <div class="scale" aria-hidden="true"><span>−6 s</span><span>−4 s</span><span>−2 s</span><span>现在</span></div>
+    </div>
+    <div class="routing-output">
+      <div class="wires" id="wires" aria-hidden="true"><span class="wire mac-wire" id="mac-wire"></span><span class="wire mic-wire" id="mic-wire"></span></div>
+      <button class="recorder" id="recorder" type="button" aria-haspopup="dialog" aria-controls="settings" aria-label="录音器保存设置" aria-describedby="mix-label">
+        <span class="recorder-top"><span class="file-icon" aria-hidden="true"></span>录音器<span class="chevron" aria-hidden="true">›</span></span>
+        <small id="mix-label">双路混音</small>
+      </button>
+    </div>
+    </div>
+    <div class="transport"><div class="clock" id="clock" aria-label="录音时长">00:00:00</div><div class="state" id="state" role="status">准备就绪</div><button class="primary" id="transport" type="button">开始录音</button></div>
+  </section>
+  <section class="history" id="history" aria-labelledby="page-title" hidden>
+    <div id="history-empty" class="history-empty">
+      <span class="file-icon" aria-hidden="true"></span>
+      <strong>暂无录音记录</strong>
+      <p>完成一次录音后，记录会显示在这里。</p>
+      <button id="back-to-record" class="settings-button" type="button">返回录音</button>
+    </div>
+    <div class="history-heading" id="history-columns" aria-hidden="true" hidden>
+      <span>录音文件</span><span>录音时间</span><span>时长</span><span>来源与保存位置</span><span>操作</span>
+    </div>
+    <p id="history-notice" role="status" style="margin:0 20px;"></p>
+    <ol id="history-list" class="history-list" aria-label="从最新到最早的录音" hidden></ol>
+  </section>
+</main>
+<dialog class="settings-dialog" id="settings" aria-labelledby="output-title">
+  <div class="inspector">
+    <div class="side-head"><h2 id="output-title">保存设置</h2><small id="extension">.wav</small></div>
+    <div class="formats" role="group" aria-label="文件格式">
+      <button class="format" type="button" data-format="WAV" aria-pressed="true"><strong>WAV</strong><small>PCM · 剪辑</small></button>
+      <button class="format" type="button" data-format="M4A" aria-pressed="false"><strong>M4A</strong><small>AAC-LC · 语音</small></button>
+      <button class="format" type="button" data-format="MP3" aria-pressed="false"><strong>MP3</strong><small>CBR · 兼容</small></button>
+      <button class="format" type="button" data-format="FLAC" aria-pressed="false"><strong>FLAC</strong><small>无损 · 归档</small></button>
+    </div>
+    <div class="setting-group">
+      <div class="field"><label for="rate">采样率</label><span class="select-wrap"><select id="rate"><option value="44100">44.1 kHz</option><option value="48000" selected>48 kHz</option></select></span></div>
+      <div class="field"><label for="channels">声道</label><span class="select-wrap"><select id="channels"><option value="1">单声道</option><option value="2" selected>立体声</option></select></span></div>
+      <div class="field"><label for="quality" id="quality-label">位深</label><span class="select-wrap"><select id="quality"></select></span></div>
+    </div>
+    <p class="usage" id="usage"></p>
+    <div class="destination field"><label for="folder">保存到</label><span class="select-wrap"><select id="folder"><option>音乐 / AudioNote</option><option>桌面</option><option>下载</option></select></span></div>
+    <form method="dialog" class="dialog-actions settings-actions">
+      <button class="text-button" id="open-permissions" type="button" aria-haspopup="dialog" aria-controls="permissions">管理系统权限</button>
+      <button class="done" type="submit" autofocus>完成</button>
+    </form>
+  </div>
+</dialog>
+<dialog class="settings-dialog" id="recording-location" aria-labelledby="location-title">
+  <div class="inspector">
+    <h2 id="location-title">打开位置</h2>
+    <p class="location-path" id="location-path"></p>
+    <p class="guide-copy">原型预览保存路径。原生应用将在 Finder 中定位该录音。</p>
+    <form method="dialog" class="dialog-actions"><button class="done" type="submit" autofocus>关闭</button></form>
+  </div>
+</dialog>
+<dialog class="settings-dialog guide-dialog" id="permissions" aria-labelledby="permissions-title" aria-describedby="permissions-about">
+  <div class="inspector">
+    <h2 id="permissions-title">设置录音权限</h2>
+    <p class="guide-copy" id="permissions-about">按需要启用录音来源。此原型模拟授权，实际权限由 macOS 管理。</p>
+    <div class="permission-list">
+      <div class="permission-row">
+        <div><h3>系统音频</h3><p>录制指定应用或 Mac 播放的声音。</p><span class="permission-status" id="permission-mac-status"></span></div>
+        <button class="settings-button" type="button" data-permission="mac" aria-label="模拟授权系统音频">模拟授权</button>
+      </div>
+      <div class="permission-row">
+        <div><h3>麦克风</h3><p>录制内置或外接麦克风的声音。</p><span class="permission-status" id="permission-mic-status"></span></div>
+        <button class="settings-button" type="button" data-permission="mic" aria-label="模拟授权麦克风">模拟授权</button>
+      </div>
+    </div>
+    <form method="dialog" class="dialog-actions"><button class="done" id="permissions-done" type="submit" autofocus>进入工作台</button></form>
+  </div>
+</dialog>
+<div id="recording-result">
+  <div class="result" id="result" hidden>
+    <div class="result-card">
+      <p role="status"></p>
+      <button id="open-saved-directory" class="settings-button" type="button" hidden>打开目录</button>
+    </div>
+  </div>
+</div>
+<div id="desktop-notice" class="desktop-notice" role="status" hidden></div>
+<footer class="footer"><span class="unit">示意音频 · 本机录音交互预览</span><label id="scenario-control">测试场景 <select id="scenario"><option value="normal">正常保存</option><option value="permission">麦克风权限拒绝</option><option value="disconnect">来源中断</option><option value="storage">写入失败</option></select></label></footer>
+</div>
+<script>
+const el = id => document.getElementById(id);
+const desktop = window.audioNoteDesktop === true;
+const requestNative = (action, fields = {}) => window.ipc.postMessage(JSON.stringify({action, ...fields}));
+let nativeReady = !desktop, permissionBusy = false, nativeMicStatus = 'unknown', nativeSystemChecked = false;
+const meterHistory = {mac: [], mic: []};
+let lastSavedId, lastPreviewSelection;
+const mac = el('mac'), mic = el('mic'), rate = el('rate'), channels = el('channels');
+const quality = el('quality'), folder = el('folder'), scenario = el('scenario');
+const settings = el('settings'), permissionDialog = el('permissions');
+for (const trigger of [el('open-settings'), el('recorder')]) {
+  trigger.addEventListener('click', () => settings.showModal());
+}
+const transport = el('transport'), formatButtons = Array.from(document.querySelectorAll('.format'));
+const formats = {
+  WAV: { rate: 48000, channels: 2, quality: 24 },
+  M4A: { rate: 48000, channels: 1, quality: 96, bitrates: [[64, 96, 128], [128, 192, 256]] },
+  MP3: { rate: 44100, channels: 2, quality: 192, bitrates: [[96, 128, 192], [128, 192, 320]] },
+  FLAC: { rate: 48000, channels: 2, quality: 24 }
+};
+let format = 'WAV', phase = 'idle', started = 0, startedAt = 0, elapsed = 0, pending;
+const locked = () => ['preparing', 'recording', 'saving'].includes(phase);
+const permissionKey = 'audionote.mockup.permissions.v1';
+const permissionState = {seen: false, mac: false, mic: false};
+try {
+  const stored = JSON.parse(localStorage.getItem(permissionKey) || '{}');
+  for (const key of Object.keys(permissionState)) permissionState[key] = stored?.[key] === true;
+} catch {
+  // This preview still works when local storage is unavailable.
+}
+
+const permissionButtons = Array.from(document.querySelectorAll('[data-permission]'));
+const missingPermission = () => (!desktop && mac.value !== 'off' && !permissionState.mac)
+  || (mic.value !== 'off' && (desktop ? nativeMicStatus !== 'authorized' : !permissionState.mic));
+
+function savePermissionState() {
+  try {
+    localStorage.setItem(permissionKey, JSON.stringify(permissionState));
+  } catch {
+    // Keep the current preview session usable.
+  }
+}
+
+function showPermissions() {
+  for (const button of permissionButtons) {
+    const key = button.dataset.permission;
+    const granted = desktop ? key === 'mic' && nativeMicStatus === 'authorized' : permissionState[key];
+    const status = el('permission-' + key + '-status');
+    if (desktop) {
+      status.textContent = key === 'mac'
+        ? (nativeSystemChecked ? '已请求，开始录音时确认' : '由 macOS 在首次采集时确认')
+        : ({authorized:'已授权', denied:'已拒绝，到系统设置修改', restricted:'系统限制', 'not-determined':'未授权', unknown:'等待系统状态'}[nativeMicStatus] || '等待系统状态');
+    } else {
+      status.textContent = granted ? '已授权（模拟）' : '未授权';
+    }
+    status.classList.toggle('granted', granted);
+    button.hidden = granted;
+    button.disabled = locked() || permissionBusy;
+  }
+  el('permissions-done').textContent = permissionState.seen ? '完成' : '进入工作台';
+  if (!permissionDialog.open) permissionDialog.showModal();
+  if (desktop) syncPreview();
+}
+
+for (const button of permissionButtons) {
+  button.addEventListener('click', () => {
+    if (desktop) {
+      permissionBusy = true;
+      showPermissions();
+      updateSettings();
+      requestNative('permission', {source: button.dataset.permission});
+      return;
+    }
+    permissionState[button.dataset.permission] = true;
+    savePermissionState();
+    showPermissions();
+    updateSettings();
+    (permissionButtons.find(next => !next.hidden) || el('permissions-done')).focus();
+  });
+}
+
+function completePermissionGuide() {
+  permissionState.seen = true;
+  if (desktop) requestNative('guideSeen');
+  else savePermissionState();
+}
+permissionDialog.querySelector('form').addEventListener('submit', completePermissionGuide);
+permissionDialog.addEventListener('cancel', completePermissionGuide);
+permissionDialog.addEventListener('close', () => {if (desktop) syncPreview();});
+
+el('open-permissions').addEventListener('click', () => {
+  settings.close();
+  showPermissions();
+});
+
+const inputs = () => Number(mac.value !== 'off') + Number(mic.value !== 'off');
+const clockText = seconds => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+  .map(part => String(part).padStart(2, '0')).join(':');
+const inputNames = () => [mac, mic].filter(select => select.value !== 'off')
+  .map(select => select.selectedOptions[0].textContent).join(' + ');
+
+const historyKey = 'audionote.mockup.recordings.v1';
+const historyToggle = el('history-toggle'), history = el('history'), historyList = el('history-list');
+const localDateTime = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+});
+
+function readHistory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(historyKey) || '[]');
+    return Array.isArray(saved) ? saved.filter(record => record && typeof record.name === 'string'
+      && typeof record.folder === 'string' && typeof record.sources === 'string'
+      && typeof record.profile === 'string' && Number.isFinite(record.startedAt)
+      && Number.isFinite(record.elapsed) && record.elapsed >= 0
+      && Number.isFinite(new Date(record.startedAt).getTime())) : [];
+  } catch {
+    return [];
+  }
+}
+
+let recordings = desktop ? [] : readHistory();
+const recordingLocation = el('recording-location');
+const folderPaths = new Map([
+  ['音乐 / AudioNote', '~/Music/AudioNote'],
+  ['桌面', '~/Desktop'],
+  ['下载', '~/Downloads']
+]);
+
+function showRecordingLocation(record) {
+  if (desktop) {
+    requestNative('reveal', {id: record.id});
+    return;
+  }
+  const folderPath = folderPaths.get(record.folder) || record.folder;
+  el('location-path').textContent = folderPath + '/' + record.name;
+  recordingLocation.showModal();
+}
+
+function renderHistory() {
+  const rows = recordings.map(record => {
+    const row = document.createElement('li');
+    row.className = 'history-row';
+    const file = document.createElement('div');
+    file.className = 'history-file';
+    const icon = document.createElement('span');
+    icon.className = 'file-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    const metadata = document.createElement('div');
+    const filename = document.createElement('strong');
+    filename.textContent = record.name;
+    const profile = document.createElement('small');
+    profile.textContent = record.profile;
+    metadata.append(filename, profile);
+    file.append(icon, metadata);
+    const date = document.createElement('time');
+    date.className = 'history-date';
+    date.dateTime = new Date(record.startedAt).toISOString();
+    date.textContent = localDateTime.format(record.startedAt);
+    const duration = document.createElement('span');
+    duration.className = 'history-duration';
+    duration.textContent = clockText(Math.floor(record.elapsed));
+    duration.setAttribute('aria-label', '录音时长 ' + duration.textContent);
+    const origin = document.createElement('div');
+    origin.className = 'history-origin';
+    const sources = document.createElement('span');
+    sources.textContent = record.sources;
+    const folderInfo = document.createElement('small');
+    folderInfo.textContent = record.folder;
+    origin.append(sources, folderInfo);
+    if (record.interrupted) {
+      const status = document.createElement('small');
+      status.className = 'interrupted-label';
+      status.textContent = '中断后保存';
+      origin.append(status);
+    }
+    const location = document.createElement('button');
+    location.className = 'settings-button history-action';
+    location.type = 'button';
+    location.textContent = '打开位置';
+    location.setAttribute('aria-label', '打开位置 · ' + record.name);
+    if (!desktop) {
+      location.setAttribute('aria-haspopup', 'dialog');
+      location.setAttribute('aria-controls', 'recording-location');
+    }
+    if (record.missing) {
+      location.disabled = true;
+      const missing = document.createElement('small');
+      missing.className = 'interrupted-label';
+      missing.textContent = '录音文件已移动或删除';
+      origin.append(missing);
+    }
+    location.addEventListener('click', () => showRecordingLocation(record));
+    row.append(file, date, duration, origin, location);
+    return row;
+  });
+  historyList.replaceChildren(...rows);
+  historyList.hidden = el('history-columns').hidden = !rows.length;
+  el('history-empty').hidden = Boolean(rows.length);
+}
+
+function showHistory(show) {
+  history.hidden = !show;
+  el('workbench').hidden = show;
+  el('recording-result').hidden = show;
+  el('scenario-control').hidden = desktop || show;
+  if (desktop && show) requestNative('refresh');
+  historyToggle.textContent = show ? '返回录音' : '历史记录';
+  historyToggle.setAttribute('aria-pressed', String(show));
+  const title = el('page-title');
+  title.textContent = show ? '历史记录' : '录音';
+  el('heading').classList.toggle('compact-heading', !show);
+  if (desktop) syncPreview();
+  if (show) renderHistory();
+  title.focus();
+}
+
+historyToggle.addEventListener('click', () => showHistory(history.hidden));
+el('back-to-record').addEventListener('click', () => showHistory(false));
+
+function rememberRecording(record) {
+  recordings.unshift(record);
+  if (!history.hidden) renderHistory();
+  try {
+    localStorage.setItem(historyKey, JSON.stringify(recordings));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function setQuality(selected = Number(quality.value)) {
+  const bitrates = formats[format].bitrates;
+  const choices = bitrates ? bitrates[Number(channels.value) - 1] : [16, 24];
+  el('quality-label').textContent = bitrates ? (format === 'M4A' ? '目标码率' : '固定码率') : '位深';
+  quality.replaceChildren(...choices.map(value => new Option(`${value} ${bitrates ? 'kbps' : 'bit'}`, value)));
+  quality.value = choices.includes(selected) ? selected : choices[1];
+}
+function updateSettings() {
+  for (const source of [mac, mic]) {
+    const disabled = source.value === 'off';
+    el(source.id + '-lane').classList.toggle('is-off', disabled);
+    el(source.id + '-wire').classList.toggle('is-off', disabled);
+  }
+  el('wires').classList.toggle('is-off', inputs() === 0);
+  el('wires').classList.toggle('is-live', phase === 'recording');
+  el('recorder').classList.toggle('is-live', phase === 'recording');
+  el('input-count').textContent = `${inputs()} 路输入`;
+  el('mix-label').textContent = ['未选择来源', '单路输入', '双路混音'][inputs()];
+  el('extension').textContent = '.' + format.toLowerCase();
+  const estimated = formats[format].bitrates ? Number(quality.value) * 0.45
+    : Number(rate.value) * Number(channels.value) * Number(quality.value) * 0.00045;
+  el('usage').textContent = format === 'FLAC' ? '无损压缩 · 大小随录音内容变化' : `约 ${estimated.toLocaleString('zh-CN', {maximumFractionDigits: 0})} MB / 小时`;
+  for (const button of formatButtons) button.setAttribute('aria-pressed', String(button.dataset.format === format));
+  for (const item of [mac, mic, rate, channels, quality, folder, scenario, ...formatButtons]) item.disabled = locked();
+  const labels = {
+    idle: [inputs() ? (missingPermission() ? '需要音频权限' : '准备就绪') : '请选择至少一路', '开始录音'],
+    preparing: ['正在准备音频', '取消'],
+    recording: ['正在录音', '停止并保存'],
+    saving: ['正在保存', '正在保存'],
+    saved: ['录音已完成', '开始录音'],
+    interrupted: ['录音已中断', '开始录音'],
+    error: ['录音遇到问题', '开始录音']
+  };
+  const [status, action] = labels[phase];
+  el('state').textContent = status;
+  el('state').classList.toggle('live', phase === 'recording');
+  transport.textContent = action;
+  transport.classList.toggle('stop', phase === 'recording');
+  const enableMacMeter = el('enable-mac-meter');
+  enableMacMeter.hidden = !desktop || nativeSystemChecked || mac.value === 'off';
+  enableMacMeter.disabled = !nativeReady || locked() || permissionBusy;
+  el('refresh-sources').disabled = !nativeReady || locked();
+  transport.disabled = !nativeReady || permissionBusy || phase === 'saving' || (!locked() && !inputs());
+}
+function clearResult() {
+  el('desktop-notice').hidden = true;
+  el('open-saved-directory').hidden = true;
+  lastSavedId = undefined;
+  el('result').hidden = true;
+  el('result').classList.remove('error');
+}
+function showResult(text, error = false) {
+  const result = el('result');
+  el('open-saved-directory').hidden = true;
+  result.querySelector('p').textContent = text;
+  result.classList.toggle('error', error);
+  result.hidden = false;
+}
+function changePhase(value) {
+  phase = value;
+  updateSettings();
+}
+function stop(interrupted = false) {
+  clearTimeout(pending);
+  elapsed = Math.floor((performance.now() - started) / 1000);
+  changePhase('saving');
+  pending = setTimeout(() => {
+    if (scenario.value === 'storage') {
+      changePhase('error');
+      showResult('写入失败（模拟）。PCM 暂存可供恢复。请更改保存位置后重试。', true);
+      return;
+    }
+    changePhase(interrupted ? 'interrupted' : 'saved');
+    const filename = 'AudioNote-' + new Date().toISOString().slice(0, 23).replace(/[:T.]/g, '-') + '.' + format.toLowerCase();
+    const profile = [format, rate.selectedOptions[0].text, channels.selectedOptions[0].text, quality.selectedOptions[0].text].join(' · ');
+    const persisted = rememberRecording({name: filename, startedAt, elapsed, folder: folder.value, sources: inputNames(), profile, interrupted});
+    const prefix = interrupted ? '来源中断，已模拟保存当前片段' : '模拟保存完成';
+    const persistenceStatus = persisted ? '' : ' · 历史记录仅在本次页面打开期间可见';
+    showResult(`${prefix} · ${folder.value} / ${filename} · ${clockText(elapsed)} · ${inputNames()}${persistenceStatus}`);
+  }, 700);
+}
+transport.addEventListener('click', () => {
+  if (desktop) {
+    if (phase === 'preparing' || phase === 'recording') {
+      if (phase === 'recording') elapsed = Math.floor((performance.now() - started) / 1000);
+      changePhase('saving');
+      requestNative('stop');
+    } else if (nativeReady && !locked() && inputs()) {
+      clearResult();
+      elapsed = 0;
+      meterHistory.mac = []; meterHistory.mic = [];
+      changePhase('preparing');
+      requestNative('start', {mac:mac.value, mic:mic.value, format,
+        rate:Number(rate.value), channels:Number(channels.value), quality:Number(quality.value), folder:folder.value});
+    }
+    return;
+  }
+  if (phase === 'preparing') {
+    clearTimeout(pending);
+    changePhase('idle');
+    return;
+  }
+  if (phase === 'recording') {
+    stop();
+    return;
+  }
+  if (locked() || !inputs()) return;
+  if (missingPermission()) {showPermissions(); return;}
+  clearResult();
+  elapsed = 0;
+  changePhase('preparing');
+  pending = setTimeout(() => {
+    if (scenario.value === 'permission' && mic.value !== 'off') {
+      changePhase('error');
+      showResult('麦克风权限未授权（模拟）。在系统设置中允许访问，或关闭麦克风后重新开始。', true);
+      return;
+    }
+    startedAt = Date.now();
+    started = performance.now();
+    changePhase('recording');
+    if (scenario.value === 'disconnect') pending = setTimeout(() => stop(true), 2600);
+  }, 450);
+});
+for (const button of formatButtons) button.addEventListener('click', () => {
+  format = button.dataset.format;
+  const preset = formats[format];
+  rate.value = preset.rate;
+  channels.value = preset.channels;
+  setQuality(preset.quality);
+  updateSettings();
+});
+channels.addEventListener('change', () => {setQuality(); updateSettings();});
+for (const item of [mac, mic, rate, quality, folder]) item.addEventListener('change', () => {
+  if (!locked() && phase !== 'idle') {clearResult(); elapsed = 0; changePhase('idle');}
+  else updateSettings();
+  if (desktop && (item === mac || item === mic)) syncPreview();
+});
+
+const meters = [
+  {canvas: el('mac-wave'), peak: el('mac-peak'), source: mac, color: '#c5ed82', seed: 1},
+  {canvas: el('mic-wave'), peak: el('mic-peak'), source: mic, color: '#a5c8f4', seed: 8}
+];
+function drawMeter(meter, now) {
+  const {canvas, source, peak, color, seed} = meter;
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  const density = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(w * density) || canvas.height !== Math.round(h * density)) {
+    canvas.width = Math.round(w * density);
+    canvas.height = Math.round(h * density);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(density, 0, 0, density, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = '#2c392e';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= 12; i++) {ctx.moveTo(i * w / 12 + .5, 0); ctx.lineTo(i * w / 12 + .5, h);}
+  for (const y of [h / 4, h / 2, 3 * h / 4]) {ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5);}
+  ctx.stroke();
+  const active = source.value !== 'off' && (phase === 'recording' || (desktop && !locked() && meterHistory[source.id].length > 0));
+  ctx.strokeStyle = active ? color : '#657362';
+  ctx.lineWidth = active ? 1.5 : 1;
+  ctx.beginPath();
+  if (active && desktop) {
+    const levels = meterHistory[source.id];
+    const spacing = w / 60;
+    for (let i = 0; i < levels.length; i++) {
+      const x = w - (levels.length - i) * spacing;
+      const size = levels[i] > 0 ? 1 + h * .45 * Math.sqrt(Math.min(1, levels[i])) : 0.5;
+      ctx.moveTo(x, h / 2 - size); ctx.lineTo(x, h / 2 + size);
+    }
+  } else if (active) {
+    const time = now / 720;
+    for (let x = 5; x < w - 4; x += 3.2) {
+      const u = x / w * 24 - time;
+      const envelope = .1 + .63 * Math.pow(Math.abs(Math.sin(u * .72 + seed)), seed === 1 ? 1.5 : 3.3);
+      const harmonics = .24 + .76 * Math.abs(Math.sin(x * 1.77 + seed) * Math.sin(u * 12.23));
+      const size = 1 + (h * .48) * envelope * harmonics;
+      ctx.moveTo(x, h / 2 - size); ctx.lineTo(x, h / 2 + size);
+    }
+  } else {ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);}
+  ctx.stroke();
+  const amplitude = meterHistory[source.id].at(-1);
+  const liveValue = amplitude > 0 ? `${(20 * Math.log10(amplitude)).toFixed(1)} dBFS` : '— dBFS';
+  const value = active ? (desktop ? liveValue : `−${(8 + 9 * Math.abs(Math.sin(now / 670 + seed))).toFixed(1)} dBFS`) : '— dBFS';
+  if (peak.textContent !== value) peak.textContent = value;
+}
+let previous = 0;
+function frame(now) {
+  if (now - previous >= 70) {
+    previous = now;
+    const shown = clockText(phase === 'recording' ? Math.floor((now - started) / 1000) : elapsed);
+    if (el('clock').textContent !== shown) el('clock').textContent = shown;
+    for (const meter of meters) drawMeter(meter, now);
+  }
+  requestAnimationFrame(frame);
+}
+function desktopOptions(select, choices, defaults) {
+  const previous = select.dataset.native === 'true' ? select.value : defaults;
+  select.replaceChildren(...choices.map(([value, label]) => new Option(label, value)));
+  if (choices.some(([value]) => value === previous)) select.value = previous;
+  select.dataset.native = 'true';
+}
+
+function syncPreview() {
+  if (!nativeReady) return;
+  const suspended = permissionDialog.open || !history.hidden;
+  const next = [suspended ? 'off' : mac.value, suspended ? 'off' : mic.value];
+  if (lastPreviewSelection?.[0] === next[0] && lastPreviewSelection[1] === next[1]) return;
+  lastPreviewSelection = next;
+  meterHistory.mac = []; meterHistory.mic = [];
+  requestNative('preview', {mac:next[0], mic:next[1]});
+}
+
+if (desktop) {
+  document.body.classList.add('desktop-workbench');
+  el('enable-mac-meter').addEventListener('click', () => {
+    permissionBusy = true;
+    updateSettings();
+    requestNative('permission', {source:'mac'});
+  });
+  document.querySelector('.titlebar').addEventListener('mousedown', event => {
+    if (event.button === 0 && !event.target.closest('button,nav')) requestNative('beginWindowDrag');
+  });
+  el('open-saved-directory').addEventListener('click', () => {
+    if (lastSavedId) requestNative('openDirectory', {id:lastSavedId});
+  });
+  desktopOptions(mac, [['off','关闭'], ['system','全系统']], 'system');
+  desktopOptions(mic, [['off','关闭'], ['default','系统默认']], 'off');
+  el('scenario-control').hidden = true;
+  el('refresh-sources').hidden = false;
+  el('refresh-sources').addEventListener('click', () => requestNative('refresh'));
+  document.querySelector('.footer').hidden = true;
+  el('permissions-about').textContent = '按需启用音源，macOS 将提示权限申请。可以先进入工作台。';
+  el('mac-wave').setAttribute('aria-label', 'Mac 声音峰值历史');
+  el('mic-wave').setAttribute('aria-label', '麦克风峰值历史');
+  for (const button of permissionButtons) {
+    const kind = button.dataset.permission === 'mac' ? '系统音频' : '麦克风';
+    button.textContent = '请求权限';
+    button.setAttribute('aria-label', '请求' + kind + '权限');
+  }
+  window.audioNoteReceive = event => {
+    switch (event.type) {
+      case 'sources':
+        nativeMicStatus = event.micStatus;
+        if (!locked()) {
+          desktopOptions(mac, [['off','关闭'], ['system','全系统'], ...event.macs], 'system');
+          desktopOptions(mic, [['off','关闭'], ['default','系统默认'], ...event.mics], 'off');
+        }
+        updateSettings();
+        syncPreview();
+        break;
+      case 'ready':
+        nativeReady = true;
+        nativeSystemChecked = event.systemPreviewEnabled;
+        permissionState.seen = event.guideSeen;
+        updateSettings();
+        if (!permissionState.seen) showPermissions();
+        else syncPreview();
+        break;
+      case 'permission':
+        permissionBusy = false;
+        nativeMicStatus = event.micStatus;
+        if (event.system && !event.error) nativeSystemChecked = true;
+        if (event.error && !permissionDialog.open) window.audioNoteReceive({type:'notice',message:event.error});
+        if (permissionDialog.open) {
+          showPermissions();
+          if (event.error) {
+            const status = el('permission-' + (event.system ? 'mac' : 'mic') + '-status');
+            status.textContent += ' · ' + event.error;
+          }
+        }
+        updateSettings();
+        break;
+      case 'recording':
+        started = performance.now();
+        changePhase('recording');
+        break;
+      case 'systemMonitorEnabled':
+        nativeSystemChecked = true;
+        updateSettings();
+        break;
+      case 'previewMeters':
+        if (locked() || permissionDialog.open || !history.hidden) break;
+        // Both monitor and capture report real peak amplitudes.
+        for (const key of ['mac','mic']) {
+          meterHistory[key].push(event[key]);
+          if (meterHistory[key].length > 60) meterHistory[key].shift();
+        }
+        break;
+      case 'previewEnded':
+        if (!locked()) {
+          meterHistory.mac.length = 0;
+          meterHistory.mic.length = 0;
+        }
+        break;
+      case 'meters':
+        if (phase !== 'recording') break;
+        for (const key of ['mac','mic']) {
+          meterHistory[key].push(event[key]);
+          if (meterHistory[key].length > 60) meterHistory[key].shift();
+        }
+        break;
+      case 'saving':
+        if (phase === 'recording') elapsed = Math.floor((performance.now() - started) / 1000);
+        changePhase('saving');
+        break;
+      case 'saved':
+        elapsed = Math.floor(event.record.elapsed);
+        changePhase('saved');
+        showResult(`已保存 · ${event.record.folder} / ${event.record.name}${event.warning ? ' · ' + event.warning : ''}`);
+        lastSavedId = event.record.id;
+        el('open-saved-directory').hidden = !lastSavedId;
+        break;
+      case 'history':
+        recordings = event.records;
+        if (!history.hidden) renderHistory();
+        break;
+      case 'canceled':
+        changePhase('idle');
+        showResult('已取消录音');
+        break;
+      case 'notice':
+        el('desktop-notice').textContent = event.message;
+        el('desktop-notice').hidden = false;
+        break;
+      case 'error':
+        changePhase('error');
+        showResult(event.message, true);
+        if (!history.hidden) el('history-notice').textContent = event.message;
+        break;
+    }
+  };
+  window.addEventListener('focus', () => {if (nativeReady && !locked()) requestNative('refresh');});
+  requestNative('ready');
+}
+
+setQuality(formats.WAV.quality);
+if (!desktop && new URLSearchParams(location.search).get('preview') === 'recording') {
+  phase = 'recording';
+  startedAt = Date.now() - 222000;
+  started = performance.now() - 222000;
+}
+updateSettings();
+if (!desktop && phase === 'idle' && !permissionState.seen) showPermissions();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
