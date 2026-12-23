@@ -31,3 +31,9 @@ macOS 27.2.1 上的内置麦克风和双路试验使用 ad-hoc 签名的 ARM64 �
 - 修复命令行定长录音和 `export-wav` 的 MP3 编码。原实现每个编码块丢失一个样本，立体声导出因此失败。桌面版使用独立的流式导出，不受影响。已增加回归测试。
 - 16 项 Rust 测试和 Clippy 通过。从只读挂载的 DMG 内运行可执行文件，40/40 组导出规格通过，应用签名校验与启动检查通过。本轮未重新进行实机录音。
 - 产物为 [AudioNote-0.3.0-5-arm64.dmg](https://github.com/stormaker/AudioNote/releases/tag/v0.3.0)，SHA-256 为 `1d28c6c542768c0503ac52735a4f48739703662f1bc3626d8dc56b85f1cf1acf`。ad-hoc 签名，未公证。
+
+## 0.3.1 构建 6：附带许可证全文
+
+- `bundle/licenses.py` 在打包时收集 106 个链接依赖的许可证，连同 AudioNote 的 MIT 许可证和 GPL-3.0 全文写入 `THIRD-PARTY-LICENSES.txt`。21 个未附许可证文件的依赖按其声明的 MIT 选项补全。Rust 标准库声明为 `RUST-LICENSES.html`。
+- 16 项 Rust 测试和 Clippy 通过。从只读挂载的 DMG 内验证 40/40 组导出规格、应用签名与启动。本轮未重新进行实机录音。
+- 产物为 [AudioNote-0.3.1-6-arm64.dmg](https://github.com/stormaker/AudioNote/releases/tag/v0.3.1)，SHA-256 为 `030a0b6de4cfb35159cbe86f99a8bedaebf02b7765fe88a587a42cb795319d81`。ad-hoc 签名，未公证。

@@ -123,4 +123,4 @@ MP3 编码使用 [LAME](https://lame.sourceforge.io/)，通过 [mp3lame-encoder]
 
 ## 许可证
 
-AudioNote 的源代码以 [MIT 许可证](LICENSE)发布。第三方组件遵循各自的许可证。
+AudioNote 的源代码以 [MIT 许可证](LICENSE)发布。第三方组件遵循各自的许可证，全文随应用附带，位于 `AudioNote.app/Contents/Resources/` 的 `THIRD-PARTY-LICENSES.txt` 和 `RUST-LICENSES.html`。
