@@ -184,3 +184,30 @@ fn desktop_spool_exports_each_codec_beyond_the_probe_limit() {
         }
     }
 }
+
+#[test]
+fn stereo_mp3_export_keeps_every_sample_across_encoder_blocks() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("input.wav");
+    let output = dir.path().join("output.mp3");
+    let mut writer = hound::WavWriter::create(
+        &input,
+        hound::WavSpec {
+            channels: 2,
+            sample_rate: 48_000,
+            bits_per_sample: 16,
+            sample_format: hound::SampleFormat::Int,
+        },
+    )
+    .unwrap();
+    // Two seconds span many encoder blocks, so a sample lost per block misaligns the channels.
+    for _ in 0..96_000 {
+        writer.write_sample(4_000_i16).unwrap();
+        writer.write_sample(-4_000_i16).unwrap();
+    }
+    writer.finalize().unwrap();
+    let profile = ExportProfile::parse(&output, &options(&["--rate", "48000"])).unwrap();
+    export_file(&input, &output, profile).unwrap();
+    let duration = file_duration(&output);
+    assert!((duration - 2.0).abs() < 0.08, "{duration}");
+}

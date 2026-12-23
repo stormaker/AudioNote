@@ -91,7 +91,8 @@ pub(super) fn mp3(
     let mut samples = reader.samples::<i32>();
     mp3_blocks(output, profile, kbps, true, |pcm| {
         let mut count = 0;
-        for (sample, slot) in samples.by_ref().zip(pcm) {
+        // Advance the buffer first: zip drops an item from its first iterator when the second ends.
+        for (slot, sample) in pcm.iter_mut().zip(samples.by_ref()) {
             *slot = sample? as f32 / 8_388_608.0;
             count += 1;
         }

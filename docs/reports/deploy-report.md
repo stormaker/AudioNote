@@ -25,3 +25,9 @@ macOS 27.2.1 上的内置麦克风和双路试验使用 ad-hoc 签名的 ARM64 �
 - 构建 4 含新版 SVG 派生的 macOS 图标，已安装至 `/Applications/AudioNote.app`。本机已校验应用的 ad-hoc 签名、版本与图标。
 - `bundle/build-dmg.sh` 生成 [AudioNote-0.3.0-4-arm64.dmg](../../target/AudioNote-0.3.0-4-arm64.dmg)。本机验证了镜像校验、只读挂载、`Applications` 快捷入口，以及挂载后应用的签名。镜像 SHA-256 为 `9d41d6f7f0a00b84f6a4c27e6c7fbdac831911d089613400cd18d2427375e8eb`。
 - 可执行文件为 Apple Silicon arm64，最低系统版本声明为 macOS 14.4。Developer ID 签名、公证及另一台 Mac 的实际安装和录音仍待验证。
+
+## 0.3.0 构建 5 的公开发布
+
+- 修复命令行定长录音和 `export-wav` 的 MP3 编码。原实现每个编码块丢失一个样本，立体声导出因此失败。桌面版使用独立的流式导出，不受影响。已增加回归测试。
+- 16 项 Rust 测试和 Clippy 通过。从只读挂载的 DMG 内运行可执行文件，40/40 组导出规格通过，应用签名校验与启动检查通过。本轮未重新进行实机录音。
+- 产物为 [AudioNote-0.3.0-5-arm64.dmg](https://github.com/stormaker/AudioNote/releases/tag/v0.3.0)，SHA-256 为 `1d28c6c542768c0503ac52735a4f48739703662f1bc3626d8dc56b85f1cf1acf`。ad-hoc 签名，未公证。
