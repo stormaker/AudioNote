@@ -120,3 +120,7 @@ audionote="/Applications/AudioNote.app/Contents/MacOS/audionote"
 ## 第三方组件
 
 MP3 编码使用 [LAME](https://lame.sourceforge.io/)，通过 [mp3lame-encoder](https://crates.io/crates/mp3lame-encoder)（LGPL-3.0）静态链接。桌面窗口基于 [tao](https://github.com/tauri-apps/tao) 和 [wry](https://github.com/tauri-apps/wry)。完整依赖及版本见 [Cargo.lock](Cargo.lock)。
+
+## 许可证
+
+AudioNote 的源代码以 [MIT 许可证](LICENSE)发布。第三方组件遵循各自的许可证。

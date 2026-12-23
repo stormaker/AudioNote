@@ -2,6 +2,7 @@
 name = "audionote"
 version = "0.3.0"
 edition = "2024"
+license = "MIT"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
